@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Luyện Tập - HSK 2 - Bài 14</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+        
+        :root { 
+            --primary: #e63946; 
+            --secondary: #1d3557; 
+            --bg: #f8f9fa; 
+            --correct: #2a9d8f; 
+            --control: #457b9d;
+            --pinyin-color: #d90429;
+            --option-bg: #ffffff;
+            --option-hover: #e8f4f8;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+        }
+        
+        .container { 
+            background: white; 
+            width: 95%; 
+            max-width: 900px; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+        }
+        
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.4s; }
+        
+        h1 { color: var(--secondary); margin-bottom: 20px; }
+        
+        .chinese-text { 
+            font-family: "Kaiti", "STKaiti", "楷体", serif !important; 
+            font-size: 28px; line-height: 1.4; color: var(--secondary);
+        }
+        .pinyin { 
+            font-size: 16px; color: var(--pinyin-color); 
+            font-family: Arial, sans-serif !important; display: block; font-weight: bold; margin-bottom: 5px;
+        }
+
+        /* MENU SCREEN */
+        .menu-btn {
+            display: block; width: 90%; max-width: 600px; margin: 15px auto;
+            background: white; color: var(--secondary); border: 2px solid var(--control);
+            padding: 20px; border-radius: 12px; font-size: 20px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; text-align: left;
+        }
+        .menu-btn:hover { background: #e8f4f8; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .menu-desc { font-size: 16px; color: #666; font-weight: normal; margin-top: 5px; }
+
+        /* CONTROL PANEL */
+        .header-controls {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #ddd;
+        }
+        .part-title { font-size: 22px; font-weight: bold; color: var(--secondary); text-transform: uppercase; }
+        .nav-controls { display: flex; gap: 10px; }
+        .btn-nav {
+            background: var(--control); color: white; border: none; padding: 10px 20px;
+            border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.2s; font-weight: bold;
+        }
+        .btn-nav:hover { background: #1d3557; }
+        .btn-nav:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* QUESTION AREA */
+        #question-area { min-height: 150px; }
+        .question-text { font-size: 22px; font-weight: bold; margin-bottom: 20px; color: #333; text-align: left;}
+
+        /* TYPE: ARRANGE */
+        .drop-zone { 
+            min-height: 80px; border: 3px dashed #a8dadc; border-radius: 15px; 
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 15px; margin-bottom: 15px; background: #f8f9fa; 
+        }
+        .word-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .word-box { 
+            display: flex; flex-direction: column; align-items: center; padding: 8px 15px; 
+            background: white; border: 2px solid var(--secondary); border-radius: 10px; 
+            cursor: pointer; user-select: none; transition: 0.2s;
+        }
+        .word-box:active { transform: scale(0.95); }
+        .btn-undo {
+            background: #f4a261; color: white; border: none; padding: 8px 20px;
+            border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.2s; font-weight: bold; margin-bottom: 20px;
+        }
+        .btn-undo:hover { background: #e76f51; }
+
+        /* TYPE: TRANSLATE */
+        .translate-input {
+            width: 80%; max-width: 600px; padding: 15px; font-size: 26px;
+            font-family: "Kaiti", "Segoe UI", sans-serif; border: 2px solid #ccc; border-radius: 10px; text-align: center;
+        }
+        .translate-input:focus { border-color: var(--control); outline: none; }
+
+        /* MAIN BUTTON */
+        .btn-check {
+            background: var(--primary); color: white; border: none; padding: 12px 35px;
+            border-radius: 10px; font-size: 20px; cursor: pointer; font-weight: bold; margin-top: 20px; display: none;
+        }
+        .btn-check:hover { background: #c12e3a; }
+
+        /* FEEDBACK AREA */
+        #feedback-area {
+            display: none; background: #e8f4f8; border: 2px solid var(--control);
+            padding: 20px; border-radius: 12px; margin-top: 25px; text-align: left;
+            animation: fadeIn 0.4s;
+        }
+        .fb-status { font-size: 22px; font-weight: bold; margin-bottom: 10px; text-align: center; }
+        .fb-status.correct { color: var(--correct); }
+        .fb-status.wrong { color: var(--primary); }
+        
+        .fb-expl { font-size: 17px; color: #1d3557; background: #fff; padding: 15px; border-radius: 8px; border-left: 5px solid var(--primary); margin-top: 10px; line-height: 1.5;}
+        .fb-vi { font-size: 18px; color: #333; border-top: 1px dashed #ccc; padding-top: 12px; margin-top: 12px; font-weight: bold;}
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- MÀN HÌNH CHỌN PHẦN -->
+        <div id="menu-screen" class="screen active">
+            <h1>📚 BÀI TẬP HSK 2 - BÀI 14</h1>
+            <p style="color: #666; margin-bottom: 20px; font-size: 18px;">Chủ đề: Trợ từ "过" & "虽然……但是……"[cite: 5]</p>
+            
+            <button class="menu-btn" onclick="startPart(0)">
+                Phần 1: Sắp xếp câu hoàn chỉnh
+                <div class="menu-desc">Sắp xếp các từ cho sẵn thành câu đúng ngữ pháp.</div>
+            </button>
+            <button class="menu-btn" onclick="startPart(1)">
+                Phần 2: Dịch Việt - Trung
+                <div class="menu-desc">Gõ chữ Hán hoặc Pinyin (không dấu). Sử dụng "过", "次" và "虽然...但是...".</div>
+            </button>
+        </div>
+
+        <!-- MÀN HÌNH LÀM BÀI -->
+        <div id="game-screen" class="screen">
+            <div class="header-controls">
+                <button class="btn-nav" onclick="backToMenu()">🏠 Trở về Menu</button>
+                <div class="part-title" id="part-title">Phần 1</div>
+                <div class="nav-controls">
+                    <button class="btn-nav" id="btn-prev" onclick="prevQuestion()">◀ Lùi</button>
+                    <button class="btn-nav" id="btn-next" onclick="nextQuestion()">Tiếp ▶</button>
+                </div>
+            </div>
+
+            <div style="font-style: italic; color: #666; margin-bottom: 15px;" id="q-counter">Câu 1/5</div>
+
+            <div id="question-area"></div>
+
+            <button class="btn-check" id="btn-check" onclick="checkAnswer()">Kiểm Tra</button>
+
+            <!-- Khung đáp án & giải thích -->
+            <div id="feedback-area">
+                <div id="fb-status" class="fb-status"></div>
+                <div id="fb-expl" class="fb-expl"></div>
+                <div id="fb-answer-content">
+                    <div style="font-weight: bold; color: #666; font-size: 16px; margin-bottom: 5px; margin-top: 10px;">Đáp án chuẩn:</div>
+                    <div class="chinese-text" id="fb-zh"></div>
+                    <div class="pinyin" id="fb-py" style="font-size: 20px;"></div>
+                    <div class="fb-vi" id="fb-vi"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Âm thanh -->
+    <audio id="snd-click" preload="auto"><source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const database = [
+            // PHẦN 1: SẮP XẾP CÂU
+            {
+                title: "Phần 1: Sắp xếp từ thành câu",
+                type: "arrange",
+                questions: [
+                    {
+                        words: [{hz: "那个", py: "nàge"}, {hz: "看", py: "kàn"}, {hz: "我", py: "wǒ"}, {hz: "电影", py: "diànyǐng"}, {hz: "过", py: "guo"}, {hz: "。", py: "."}],
+                        accepted: ["我看过那个电影。", "那个电影我看过。"],
+                        zh: "我看过那个电影。", py: "Wǒ kàn guo nàge diànyǐng.", 
+                        expl: "💡 Giải thích: Cấu trúc khẳng định: S + V + 过 + Tân ngữ (Tôi đã từng xem bộ phim đó).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "中国", py: "Zhōngguó"}, {hz: "没", py: "méi"}, {hz: "去", py: "qù"}, {hz: "他", py: "tā"}, {hz: "过", py: "guo"}, {hz: "。", py: "."}],
+                        accepted: ["他没去过中国。"],
+                        zh: "他没去过中国。", py: "Tā méi qù guo Zhōngguó.", 
+                        expl: "💡 Giải thích: Phủ định của \"过\" phải dùng \"没\" (hoặc 没有) đặt trước động từ. (Anh ấy chưa từng đi Trung Quốc).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "吗", py: "ma"}, {hz: "吃", py: "chī"}, {hz: "北京烤鸭", py: "Běijīng kǎoyā"}, {hz: "过", py: "guo"}, {hz: "你", py: "nǐ"}, {hz: "？", py: "?"}],
+                        accepted: ["你吃过北京烤鸭吗？"],
+                        zh: "你吃过北京烤鸭吗？", py: "Nǐ chī guo Běijīng kǎoyā ma?", 
+                        expl: "💡 Giải thích: Câu hỏi trải nghiệm: S + V + 过 + Tân ngữ + 吗？(Bạn đã từng ăn vịt quay Bắc Kinh chưa?)[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "很", py: "hěn"}, {hz: "虽然", py: "suīrán"}, {hz: "晴", py: "qíng"}, {hz: "天气", py: "tiānqì"}, {hz: "冷", py: "lěng"}, {hz: "但是", py: "dànshì"}, {hz: "今天", py: "jīntiān"}, {hz: "。", py: "."}],
+                        accepted: ["虽然今天天气晴，但是很冷。", "今天天气虽然晴，但是很冷。", "虽然今天天气很晴，但是冷。"],
+                        zh: "虽然今天天气晴，但是很冷。<br>(Hoặc: 今天天气虽然晴，但是很冷。)", py: "Suīrán jīntiān tiānqì qíng, dànshì hěn lěng.", 
+                        expl: "💡 Giải thích: Áp dụng cặp liên từ \"虽然...但是...\" chỉ sự chuyển ngoặt. (Mặc dù hôm nay trời nắng, nhưng rất lạnh).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "三次", py: "sān cì"}, {hz: "这", py: "zhè"}, {hz: "我", py: "wǒ"}, {hz: "看", py: "kàn"}, {hz: "书", py: "shū"}, {hz: "本", py: "běn"}, {hz: "过", py: "guo"}, {hz: "。", py: "."}],
+                        accepted: ["这本书我看过三次。", "我看过三次这本书。", "我看过这本书三次。"],
+                        zh: "这本书我看过三次。<br>(Hoặc: 我看过三次这本书。)", py: "Zhè běn shū wǒ kàn guo sān cì.", 
+                        expl: "💡 Giải thích: Lượng từ chỉ tần suất \"次\" thường đứng sau động từ.[cite: 5] Đưa tân ngữ \"这本书\" lên đầu câu để nhấn mạnh.[cite: 5] (Quyển sách này tôi đã xem 3 lần rồi).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "很有意思", py: "hěn yǒu yìsi"}, {hz: "觉得", py: "juéde"}, {hz: "虽然", py: "suīrán"}, {hz: "汉字", py: "Hànzì"}, {hz: "很难", py: "hěn nán"}, {hz: "我", py: "wǒ"}, {hz: "但是", py: "dànshì"}, {hz: "。", py: "."}],
+                        accepted: ["虽然汉字很难，但是我觉得很有意思。", "汉字虽然很难，但是我觉得很有意思。"],
+                        zh: "虽然汉字很难，但是我觉得很有意思。", py: "Suīrán Hànzì hěn nán, dànshì wǒ juéde hěn yǒu yìsi.", 
+                        expl: "💡 Giải thích: (Mặc dù chữ Hán rất khó, nhưng tôi cảm thấy rất thú vị).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "没", py: "méi"}, {hz: "吃", py: "chī"}, {hz: "我", py: "wǒ"}, {hz: "过", py: "guo"}, {hz: "中国菜", py: "Zhōngguó cài"}, {hz: "。", py: "."}],
+                        accepted: ["我没吃过中国菜。", "中国菜我没吃过。"],
+                        zh: "我没吃过中国菜。", py: "Wǒ méi chī guo Zhōngguó cài.", 
+                        expl: "💡 Giải thích: Phủ định trải nghiệm trong quá khứ dùng \"没\" đứng trước động từ (没吃过 - chưa từng ăn).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "几次", py: "jǐ cì"}, {hz: "你们", py: "nǐmen"}, {hz: "过", py: "guo"}, {hz: "去", py: "qù"}, {hz: "北京", py: "Běijīng"}, {hz: "？", py: "?"}],
+                        accepted: ["你们去过几次北京？", "你们去北京过几次？"],
+                        zh: "你们去过几次北京？", py: "Nǐmen qù guo jǐ cì Běijīng?", 
+                        expl: "💡 Giải thích: Hỏi về số lần thực hiện hành động: Động từ + 过 + 几 + 次 + Tân ngữ (chỉ địa điểm).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "虽然", py: "suīrán"}, {hz: "没", py: "méi"}, {hz: "但是", py: "dànshì"}, {hz: "下雨", py: "xià yǔ"}, {hz: "外面", py: "wàimiàn"}, {hz: "很冷", py: "hěn lěng"}, {hz: "。", py: "."}],
+                        accepted: ["虽然外面没下雨，但是很冷。", "外面虽然没下雨，但是很冷。"],
+                        zh: "虽然外面没下雨，但是很冷。", py: "Suīrán wàimiàn méi xià yǔ, dànshì hěn lěng.", 
+                        expl: "💡 Giải thích: Cặp liên từ chỉ sự chuyển ngoặt.[cite: 5] Nếu chủ ngữ của hai vế giống nhau (thời tiết bên ngoài), \"虽然\" có thể đặt trước hoặc sau chủ ngữ.[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "学过", py: "xué guo"}, {hz: "他", py: "tā"}, {hz: "虽然", py: "suīrán"}, {hz: "没", py: "méi"}, {hz: "汉语", py: "Hànyǔ"}, {hz: "但是", py: "dànshì"}, {hz: "去过", py: "qù guo"}, {hz: "中国", py: "Zhōngguó"}, {hz: "。", py: "."}],
+                        accepted: ["虽然他没去过中国，但是学过汉语。", "他虽然没去过中国，但是学过汉语。"],
+                        zh: "虽然他没去过中国，但是学过汉语。", py: "Suīrán tā méi qù guo Zhōngguó, dànshì xué guo Hànyǔ.", 
+                        expl: "💡 Giải thích: Mặc dù anh ấy chưa từng đi Trung Quốc, nhưng đã từng học tiếng Trung.[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "我", py: "wǒ"}, {hz: "电影", py: "diànyǐng"}, {hz: "那个", py: "nàge"}, {hz: "两次", py: "liǎng cì"}, {hz: "看过", py: "kàn guo"}, {hz: "。", py: "."}],
+                        accepted: ["那个电影我看过两次。", "我看过两次那个电影。", "我看过那个电影两次。"],
+                        zh: "那个电影我看过两次。<br>（Hoặc: 我看过两次那个电影。）", py: "Nàge diànyǐng wǒ kàn guo liǎng cì.", 
+                        expl: "💡 Giải thích: Đưa tân ngữ (那个电影) lên làm chủ đề câu, vế sau dùng Động từ + 过 + Số lượng + 次 (看过两次 - đã xem qua hai lần).[cite: 5]"
+                    },
+                    {
+                        words: [{hz: "这件", py: "zhè jiàn"}, {hz: "虽然", py: "suīrán"}, {hz: "衣服", py: "yīfu"}, {hz: "很贵", py: "hěn guì"}, {hz: "买", py: "mǎi"}, {hz: "但是", py: "dànshì"}, {hz: "我", py: "wǒ"}, {hz: "想", py: "xiǎng"}, {hz: "。", py: "."}],
+                        accepted: ["虽然这件衣服很贵，但是我想买。"],
+                        zh: "虽然这件衣服很贵，但是我想买。", py: "Suīrán zhè jiàn yīfu hěn guì, dànshì wǒ xiǎng mǎi.", 
+                        expl: "💡 Giải thích: Hai vế câu có hai chủ ngữ khác nhau (这件衣服 và 我), \"虽然\" phải đứng trước chủ ngữ thứ nhất.[cite: 5]"
+                    }
+                ]
+            },
+            // PHẦN 2: DỊCH VIỆT SANG TRUNG (Linh động gõ Hán hoặc Pinyin)
+            {
+                title: "Phần 2: Dịch Việt - Trung",
+                type: "translate_zh",
+                questions: [
+                    { 
+                        vn: "1. Tôi chưa từng học tiếng Pháp (法语 - Fǎyǔ).", 
+                        hint: "Tiếng Pháp: 法语 - Fǎyǔ",
+                        accepted: ["我没学过法语。", "我没有学过法语。"], 
+                        flatPy: ["womeixueguofayu", "womeiyouxueguofayu"], 
+                        zh: "我没学过法语。", py: "Wǒ méi xué guo Fǎyǔ.", 
+                        expl: "💡 Sử dụng \"没 + V + 过\" để phủ định một trải nghiệm."
+                    },
+                    { 
+                        vn: "2. Bạn đã từng đến nhà của thầy giáo Vương chưa?", 
+                        hint: "Dùng 吗 hoặc 没有 ở cuối câu",
+                        accepted: ["你去过王老师的家没有？", "你去过王老师的家吗？", "你去过王老师家没有？", "你去过王老师家吗？"], 
+                        flatPy: ["niquguowanglaoshidejiameiyou", "niquguowanglaoshidejiama", "niquguowanglaoshijiameiyou", "niquguowanglaoshijiama"], 
+                        zh: "你去过王老师的家没有？ / 你去过王老师的家吗？", py: "Nǐ qù guo Wáng lǎoshī de jiā méiyǒu? / Nǐ qù guo Wáng lǎoshī de jiā ma?", 
+                        expl: "💡 Câu hỏi trải nghiệm: S + V + 过 + O + 吗/没有？[cite: 5]"
+                    },
+                    { 
+                        vn: "3. Mặc dù bên ngoài trời đang mưa, nhưng anh ấy không mang theo ô. (Gợi ý: Kết hợp Bài 13 \"带着伞\")", 
+                        hint: "Kết hợp Bài 13 trạng thái \"带着伞\"",
+                        accepted: ["虽然外边下着雨，但是他没带着伞。", "虽然外面下着雨，但是他没带着伞。"], 
+                        flatPy: ["suiranwaibianxiazheyudanshitameidaizhesan", "suiranwaimianxiazheyudanshitameidaizhesan"], 
+                        zh: "虽然外边下着雨，但是他没带着伞。", py: "Suīrán wàimiàn xià zhe yǔ, dànshì tā méi dài zhe sǎn.", 
+                        expl: "💡 Dùng cặp liên từ 虽然...但是..., kết hợp với trợ từ động thái 着 diễn tả trạng thái đang xảy ra."
+                    },
+                    { 
+                        vn: "4. Bộ phim này rất thú vị, tôi đã xem 2 lần rồi.", 
+                        hint: "Thú vị: 有意思, 2 lần: 两次",
+                        accepted: ["这个电影很有意思，我看过两次了。", "这部电影很有意思，我看过两次了。"], 
+                        flatPy: ["zhegedianyinghenyouyisiwokanguoliangcile", "zhebudianyinghenyouyisiwokanguoliangcile"], 
+                        zh: "这个电影很有意思，我看过两次了。", py: "Zhège diànyǐng hěn yǒu yìsi, wǒ kàn guo liǎng cì le.", 
+                        expl: "💡 Lượng từ chỉ tần suất \"次\" đứng sau động từ (看)."
+                    },
+                    { 
+                        vn: "5. Mặc dù anh ấy bị ốm (生病), nhưng vẫn đi học (去上课).", 
+                        hint: "Bị ốm: 生病, Vẫn đi học: 还去上课",
+                        accepted: ["虽然他生病了，但是还去上课。", "虽然他生病，但是他还去上课。"], 
+                        flatPy: ["suirantashengbingledanshihaiqushangke", "suirantashengbingdanshitahaiqushangke"], 
+                        zh: "虽然他生病了，但是还去上课。", py: "Suīrán tā shēngbìng le, dànshì hái qù shàngkè.", 
+                        expl: "💡 Cặp liên từ chỉ sự chuyển ngoặt: 虽然...但是 (Mặc dù...nhưng)."
+                    },
+                    { 
+                        vn: "6. Tôi chưa từng uống cà phê.", 
+                        accepted: ["我没喝过咖啡。"], 
+                        flatPy: ["womeiheguokafei"], 
+                        zh: "我没喝过咖啡。", py: "Wǒ méi hē guo kāfēi.", 
+                        expl: "💡 Giải thích: Diễn tả một việc chưa từng trải qua từ trước đến nay.[cite: 5]"
+                    },
+                    { 
+                        vn: "7. Bạn đã từng gặp cô ấy bao giờ chưa? (Gặp: 见 - jiàn)", 
+                        hint: "Gặp: 见 - jiàn",
+                        accepted: ["你见过她没有？", "你见过她吗？"], 
+                        flatPy: ["nijianguotameiyou", "nijianguotama"], 
+                        zh: "你见过她没有？/ 你见过她吗？", py: "Nǐ jiàn guo tā méiyǒu? / Nǐ jiàn guo tā ma?", 
+                        expl: "💡 Giải thích: Dùng \"吗\" hoặc \"没有\" ở cuối câu để hỏi về trải nghiệm.[cite: 5]"
+                    },
+                    { 
+                        vn: "8. Mặc dù anh ấy công việc rất bận, nhưng ngày nào cũng tập thể dục. (Tập thể dục/Vận động: 运动 - yùndòng)", 
+                        hint: "Tập thể dục/Vận động: 运动 - yùndòng",
+                        accepted: ["虽然他工作很忙，但是每天都运动。", "他虽然工作很忙，但是每天都运动。"], 
+                        flatPy: ["suirantagongzuohenmangdanshimeitiandouyundong", "tasuirangongzuohenmangdanshimeitiandouyundong"], 
+                        zh: "虽然他工作很忙，但是每天都运动。", py: "Suīrán tā gōngzuò hěn máng, dànshì měitiān dōu yùndòng.", 
+                        expl: "💡 Giải thích: Lồng ghép phó từ \"都\" (đều) để nhấn mạnh sự lặp lại mỗi ngày.[cite: 5]"
+                    },
+                    { 
+                        vn: "9. Tôi đã gọi điện thoại cho cậu ấy hai lần rồi.", 
+                        accepted: ["我给他打过两次电话了。", "我已经给他打过两次电话了。"], 
+                        flatPy: ["wogeitadaguoliangcidianhuale", "woyijinggeitadaguoliangcidianhuale"], 
+                        zh: "我给他打过两次电话了。", py: "Wǒ gěi tā dǎ guo liǎng cì diànhuà le.", 
+                        expl: "💡 Giải thích: Động từ ly hợp \"打电话\", lượng từ \"次\" phải chen vào giữa Động từ và Tân ngữ (打过两次电话).[cite: 5]"
+                    },
+                    { 
+                        vn: "10. Bộ quần áo này tôi đã mặc qua một lần, rất đẹp.", 
+                        accepted: ["这件衣服我穿过一次，很漂亮。", "我穿过这件衣服一次，很漂亮。"], 
+                        flatPy: ["zhejianyiifuwouchuanguoyicihenpiaoliang", "wochuanguozhejianyiifuyicihenpiaoliang"], 
+                        zh: "这件衣服我穿过一次，很漂亮。", py: "Zhè jiàn yīfu wǒ chuān guo yí cì, hěn piàoliang.", 
+                        expl: "💡 Giải thích: Đưa tân ngữ \"这件衣服\" lên đầu câu để nhấn mạnh đối tượng được nhắc đến.[cite: 5]"
+                    },
+                    { 
+                        vn: "11. Mặc dù tôi quen biết anh ấy, nhưng không biết tên của anh ấy.", 
+                        accepted: ["虽然我认识他，但是不知道他的名字。"], 
+                        flatPy: ["suiranworenshitadanshibuzhidaotademingzi"], 
+                        zh: "虽然我认识他，但是不知道他的名字。", py: "Suīrán wǒ rènshi tā, dànshì bù zhīdào tā de míngzi.", 
+                        expl: "💡 Giải thích: Phân biệt rõ cách dùng của 认识 (quen biết người) và 知道 (biết thông tin).[cite: 5]"
+                    },
+                    { 
+                        vn: "12. Món ăn này tôi đã từng làm, không khó lắm. (Làm món ăn: 做菜 - zuò cài)", 
+                        hint: "Làm món ăn: 做菜 - zuò cài",
+                        accepted: ["这个菜我做过，不太难。", "这道菜我做过，不太难。"], 
+                        flatPy: ["zhegecaiwozuoguobutainan", "zhedaocaiwozuoguobutainan"], 
+                        zh: "这个菜我做过，不太难。", py: "Zhège cài wǒ zuò guo, bú tài nán.", 
+                        expl: "💡 Giải thích: Rèn luyện cách hành văn tự nhiên bằng việc đưa tân ngữ \"这个菜\" lên đầu.[cite: 5]"
+                    },
+                    { 
+                        vn: "13. Mặc dù quyển sách này tôi đã xem qua ba lần rồi, nhưng vẫn cảm thấy rất khó.", 
+                        accepted: ["虽然这本书我看过三次了，但是还觉得很难。"], 
+                        flatPy: ["suiranzhebenshuwokanguosanciledanshihaijuedehennan"], 
+                        zh: "虽然这本书我看过三次了，但是还觉得很难。", py: "Suīrán zhè běn shū wǒ kàn guo sān cì le, dànshì hái juéde hěn nán.", 
+                        expl: "💡 Giải thích: Câu dịch tổng hợp độ khó cao, kết hợp cả ba điểm ngữ pháp: \"虽然...但是...\", trợ từ \"过\" và bổ ngữ động lượng \"三次\".[cite: 5]"
+                    }
+                ]
+            }
+        ];
+
+        let currentPartIdx = 0;
+        let currentQIdx = 0;
+        let hasAnswered = false;
+        let currentArrangeArr = [];
+
+        // Cho phép ấn Enter ở phần dịch
+        document.addEventListener("keypress", function(event) {
+            if (event.key === "Enter" && !hasAnswered) {
+                const type = database[currentPartIdx].type;
+                if (type === "translate_zh") {
+                    event.preventDefault();
+                    checkAnswer();
+                }
+            }
+        });
+
+        function playSnd() {
+            const audio = document.getElementById('snd-click');
+            if(audio) { audio.pause(); audio.currentTime = 0; audio.play().catch(()=>{}); }
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function backToMenu() {
+            playSnd();
+            showScreen('menu-screen');
+        }
+
+        function startPart(idx) {
+            playSnd();
+            currentPartIdx = idx;
+            currentQIdx = 0;
+            
+            document.getElementById('part-title').innerText = database[currentPartIdx].title;
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            document.getElementById('feedback-area').style.display = "none";
+            document.getElementById('btn-check').style.display = "none";
+            
+            const partData = database[currentPartIdx];
+            const q = partData.questions[currentQIdx];
+            
+            document.getElementById('q-counter').innerText = `Câu ${currentQIdx + 1} / ${partData.questions.length}`;
+            document.getElementById('btn-prev').disabled = (currentQIdx === 0);
+            document.getElementById('btn-next').disabled = (currentQIdx === partData.questions.length - 1);
+            
+            const qArea = document.getElementById('question-area');
+            qArea.innerHTML = "";
+
+            if (partData.type === "arrange") {
+                currentArrangeArr = [];
+                let html = `<div class="drop-zone" id="drop-zone"></div>`;
+                html += `<div><button class="btn-undo" onclick="undoLastWord()">↩ Quay lại (Xóa từ)</button></div>`;
+                html += `<div class="word-bank" id="word-bank"></div>`;
+                qArea.innerHTML = html;
+                
+                let shuffled = [...q.words].sort(() => Math.random() - 0.5);
+                shuffled.forEach((w, i) => {
+                    let box = document.createElement('div');
+                    box.className = "word-box";
+                    box.innerHTML = `<span class="pinyin">${w.py}</span><span class="chinese-text" style="font-size: 26px;">${w.hz}</span>`;
+                    box.onclick = () => moveWord(box, w);
+                    document.getElementById('word-bank').appendChild(box);
+                });
+                document.getElementById('btn-check').style.display = "inline-block";
+            } 
+            else if (partData.type === "translate_zh") {
+                let html = `<div class="question-text">${q.vn}</div>`;
+                
+                if (q.hint) {
+                    html += `<div style="margin-bottom: 12px; color: var(--primary); font-weight: bold;">💡 Gợi ý: ${q.hint}</div>`;
+                }
+                html += `<div style="margin-bottom: 15px; color: #666;"><i>(Gõ chữ Hán hoặc Pinyin viết liền không dấu)</i></div>`;
+                html += `<input type="text" id="trans-input" class="translate-input" placeholder="Gõ câu trả lời vào đây..." autocomplete="off">`;
+                qArea.innerHTML = html;
+                document.getElementById('btn-check').style.display = "inline-block";
+                setTimeout(() => document.getElementById('trans-input').focus(), 100);
+            }
+        }
+
+        // Logic Sắp xếp
+        function moveWord(boxElement, wordObj) {
+            if(hasAnswered) return;
+            playSnd();
+            const dropZone = document.getElementById('drop-zone');
+            const wordBank = document.getElementById('word-bank');
+            
+            if (boxElement.parentElement.id === "word-bank") {
+                dropZone.appendChild(boxElement);
+                currentArrangeArr.push(wordObj.hz);
+            } else {
+                wordBank.appendChild(boxElement);
+                const idx = currentArrangeArr.indexOf(wordObj.hz);
+                if (idx > -1) currentArrangeArr.splice(idx, 1);
+            }
+        }
+
+        function undoLastWord() {
+            if(hasAnswered) return;
+            const dropZone = document.getElementById('drop-zone');
+            const wordBank = document.getElementById('word-bank');
+            
+            if (dropZone.lastElementChild) {
+                playSnd();
+                const lastBox = dropZone.lastElementChild;
+                wordBank.appendChild(lastBox); 
+                currentArrangeArr.pop();       
+            }
+        }
+
+        // Hàm hỗ trợ chuẩn hóa loại bỏ khoảng trắng, dấu câu
+        function normalizeStr(str) {
+            if(!str) return "";
+            return str.replace(/[.,!?，。！？\s]/g, "").toLowerCase();
+        }
+
+        function checkAnswer() {
+            playSnd();
+            const partData = database[currentPartIdx];
+            const q = partData.questions[currentQIdx];
+            let isCorrect = false;
+
+            if (partData.type === "arrange") {
+                if (currentArrangeArr.length === 0) { alert("Vui lòng sắp xếp từ!"); return; }
+                const userArr = currentArrangeArr.join("");
+                isCorrect = q.accepted.map(a => normalizeStr(a)).includes(normalizeStr(userArr));
+            } 
+            else if (partData.type === "translate_zh") {
+                const rawInput = document.getElementById('trans-input').value.trim();
+                if (!rawInput) { alert("Vui lòng gõ đáp án!"); return; }
+                
+                const pyInput = rawInput.toLowerCase().replace(/[^a-z]/g, "");
+                const hzInput = normalizeStr(rawInput);
+                
+                const isHzCorrect = q.accepted.map(a => normalizeStr(a)).includes(hzInput);
+                const isPyCorrect = q.flatPy && q.flatPy.includes(pyInput);
+                
+                isCorrect = isHzCorrect || isPyCorrect;
+            }
+
+            hasAnswered = true;
+            document.getElementById('btn-check').style.display = "none";
+            showFeedback(isCorrect, q);
+        }
+
+        function showFeedback(isCorrect, qData) {
+            const fbArea = document.getElementById('feedback-area');
+            const statusDiv = document.getElementById('fb-status');
+            const explDiv = document.getElementById('fb-expl');
+            
+            fbArea.style.display = "block";
+            
+            if (qData.expl && qData.expl.trim() !== "") {
+                explDiv.style.display = "block";
+                explDiv.innerHTML = qData.expl;
+            } else {
+                explDiv.style.display = "none";
+            }
+
+            if (isCorrect) {
+                statusDiv.innerText = "🎉 Chính xác!";
+                statusDiv.className = "fb-status correct";
+            } else {
+                statusDiv.innerText = "❌ Chưa chính xác!";
+                statusDiv.className = "fb-status wrong";
+            }
+
+            document.getElementById('fb-zh').innerHTML = qData.zh;
+            if (qData.py) {
+                document.getElementById('fb-py').innerText = qData.py;
+                document.getElementById('fb-py').style.display = "block";
+            } else {
+                document.getElementById('fb-py').style.display = "none";
+            }
+        }
+
+        function nextQuestion() {
+            playSnd();
+            const totalQ = database[currentPartIdx].questions.length;
+            if (currentQIdx < totalQ - 1) {
+                currentQIdx++;
+                loadQuestion();
+            } else {
+                alert("Bạn đã hoàn thành bài tập phần này!");
+                backToMenu();
+            }
+        }
+
+        function prevQuestion() {
+            playSnd();
+            if (currentQIdx > 0) {
+                currentQIdx--;
+                loadQuestion();
+            }
+        }
+    </script>
+</body>
+</html>
